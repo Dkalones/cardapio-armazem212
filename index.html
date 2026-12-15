@@ -150,8 +150,8 @@ dialog input,dialog select,dialog textarea{width:100%;margin-top:4px;padding:10p
 <dialog id="cartDlg"><div class="dhead"><h2>Seu pedido</h2><button class="q" data-close aria-label="Fechar">×</button></div><div id="cartBody"></div><div id="cartForm">
 <div class="total" id="total"></div>
 <label>Seu nome<input id="fName" autocomplete="name"></label>
-<label>Como quer receber?<select id="fType"><option>Na mesa</option><option>Retirada</option><option>Entrega</option></select></label>
-<label>Mesa ou endereço<input id="fPlace"></label>
+<label>Como quer receber?<select id="fType"><option>Entrega em Araruna</option><option>Entrega nos arredores de Araruna</option></select></label>
+<label>Endereço de entrega<input id="fPlace" autocomplete="street-address" placeholder="Rua, número, bairro e ponto de referência"></label>
 <label>Pagamento<select id="fPay"><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select></label>
 <label>Observações (sabor, ponto, tamanho)<textarea id="fObs" rows="2"></textarea></label>
 <div id="err" role="alert"></div>
