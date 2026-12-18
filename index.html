@@ -255,24 +255,24 @@ pageEls.forEach((el,i)=>(ITEMS[i]||[]).forEach(([n,p,y,x0,x1,h])=>{
 function row(n,controls){const r=document.createElement('div');r.className='row';const t=document.createElement('div');t.className='n';t.textContent=n;const s=document.createElement('small');s.textContent=brl(byName[n]);t.appendChild(s);r.appendChild(t);
  controls.forEach(([label,fn,aria])=>{if(!fn){const q=document.createElement('b');q.textContent=label;r.appendChild(q);return}const b=document.createElement('button');b.type='button';b.className='q';b.textContent=label;b.setAttribute('aria-label',aria+' '+n);b.onclick=fn;r.appendChild(b)});return r;}
 function totals(){let v=0,q=0,pend=false;for(const n in cart){q+=cart[n];if(byName[n]===null)pend=true;else v+=byName[n]*cart[n];}return{v,q,pend};}
-function message(){const t=totals(),v=id=>$(id).value.trim(),type=v('fType');
- const L=['*Pedido pelo cardápio - Armazém 212*',t.q+(t.q>1?' itens':' item')+' • '+brl(t.v)+' (total estimado)',''];
+function message(){const t=totals(),v=id=>$(id).value.trim(),type=v('fType'),fee=type.startsWith('Entrega')?5:0;
+ const L=['*Pedido pelo cardápio - Armazém 212*',t.q+(t.q>1?' itens':' item')+' • '+brl(t.v+fee)+' (total estimado)',''];
  for(const n in cart){const p=byName[n];L.push('*'+n+'*',p===null?'Quantidade: '+cart[n]+' • _preço a confirmar_':cart[n]+' x '+brl(p)+' = '+brl(p*cart[n]),'');}
- L.push('*Subtotal:* '+brl(t.v));if(t.pend)L.push('_+ itens com preço a confirmar_');if(type.startsWith('Entrega'))L.push('_Taxa de entrega a confirmar_');
- L.push('','*Nome:* '+v('fName'),'*Recebimento:* '+type);
+ L.push('*Subtotal:* '+brl(t.v));if(t.pend)L.push('_+ itens com preço a confirmar_');if(fee)L.push('*Taxa de entrega:* '+brl(fee));
+ L.push('*Total do pedido:* '+brl(t.v+fee),'','*Nome:* '+v('fName'),'*Recebimento:* '+type);
  if(v('fPlace'))L.push('*Endereço de entrega:* '+v('fPlace'));
  L.push('*Pagamento:* '+v('fPay'));if(v('fObs'))L.push('*Observações:* '+v('fObs'));
  return L.join('\n');}
 function link(){$('send').href='https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message());}
-function render(){const t=totals();$('badge').textContent=t.q;$('badge').hidden=!t.q;$('cartSum').textContent=t.q?brl(t.v):'';
+function render(){const t=totals(),fee=$('fType').value.startsWith('Entrega')?5:0;$('badge').textContent=t.q;$('badge').hidden=!t.q;$('cartSum').textContent=t.q?brl(t.v+fee):'';
  const c=$('cartBody');c.textContent='';for(const n in cart)c.appendChild(row(n,[['−',()=>change(n,-1),'Remover um'],[cart[n]],['+',()=>change(n,1),'Adicionar um']]));
  if(!t.q)c.textContent='Seu carrinho está vazio. Toque em um item do cardápio para adicionar.';
- $('cartForm').hidden=!t.q;$('total').textContent='Total: '+brl(t.v)+(t.pend?' + itens a confirmar':'');link();}
+ $('cartForm').hidden=!t.q;$('total').textContent='Subtotal: '+brl(t.v)+(fee?' + entrega: '+brl(fee):'')+' • Total: '+brl(t.v+fee)+(t.pend?' + itens a confirmar':'');link();}
 $('openCart').onclick=()=>$('cartDlg').showModal();
 $('openList').onclick=()=>{const l=ITEMS[current]||[];$('listTitle').textContent=pages[current].title;const c=$('listBody');c.textContent=l.length?'':'Vire a página para ver os itens.';
  l.forEach(([n])=>c.appendChild(row(n,[['+',()=>{add(n);$('listTitle').textContent='Adicionado ✓ '+pages[current].title},'Adicionar']])));$('listDlg').showModal();};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-['fName','fType','fPlace','fPay','fObs'].forEach(id=>$(id).addEventListener('input',()=>{$('err').textContent='';link()}));
+['fName','fType','fPlace','fPay','fObs'].forEach(id=>$(id).addEventListener('input',()=>{$('err').textContent='';if(id==='fType')render();else link()}));
 $('send').addEventListener('click',e=>{const miss=!$('fName').value.trim()?'fName':(!$('fPlace').value.trim()?'fPlace':null);
  if(miss){e.preventDefault();$('err').textContent=miss==='fName'?'Digite seu nome para enviar.':'Digite o endereço de entrega.';$(miss).focus();return}link();});
 render();update();
