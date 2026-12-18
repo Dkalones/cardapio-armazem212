@@ -263,7 +263,7 @@ function message(){const t=totals(),v=id=>$(id).value.trim(),type=v('fType');
  L.push('','*Nome:* '+v('fName'),'*Recebimento:* '+type);
  if(v('fPlace'))L.push('*Endereço de entrega:* '+v('fPlace'));
  L.push('*Pagamento:* '+v('fPay'));if(v('fObs'))L.push('*Observações:* '+v('fObs'));
- return L.join('\\n');}
+ return L.join('\n');}
 function link(){$('send').href='https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message());}
 function render(){const t=totals();$('badge').textContent=t.q;$('badge').hidden=!t.q;$('cartSum').textContent=t.q?brl(t.total):'';
  const c=$('cartBody');c.textContent='';for(const n in cart)c.appendChild(row(n,[['−',()=>change(n,-1),'Remover um'],[cart[n]],['+',()=>change(n,1),'Adicionar um']]));
